@@ -1,12 +1,26 @@
-FIT EDUARDO — VERSÃO 2
+OPÇÕES ASSIRANT — VERSÃO 0.2
 
-Novidades:
-- Metas de calorias e proteínas editáveis ao tocar nos indicadores.
-- Contadores diários de proteína proveniente do whey e de creatina consumida.
-- Jantares adaptados a sanduíches, torradas, ovos, queijos magros, frango e atum.
-- Registro de treino confirmado para qualquer dia da semana e resumo semanal.
-- Três gráficos separados para peso, gordura corporal e cintura, atualizados ao salvar medições.
-- Tela de login integrada ao Firebase Authentication.
-- Ícones PWA 192x192 e 512x512 e cache atualizado.
+Como testar no Android:
+1. Publique os arquivos em um serviço HTTPS (por exemplo, GitHub Pages).
+2. Abra o endereço no Chrome do Android.
+3. Menu do navegador > Instalar aplicativo / Adicionar à tela inicial.
 
-ANTES DE PUBLICAR: siga integralmente CONFIGURAR-FIREBASE.txt e configure firebase-config.js. Sem essa configuração, o login permanecerá bloqueado por segurança.
+Novidades da versão 0.2:
+- Importação de várias imagens em um único lote.
+- OCR tenta identificar cada operação da tela de ordens da Rico.
+- Revisão editável de data, código, tipo, compra/venda, quantidade, preço e taxas antes de confirmar.
+- Pré-lote com as duas operações do print enviado: PETRL474 (compra 400 a R$ 0,19) e ANIMX280 (venda 1.000 a R$ 0,11). Confirme para importar ou limpe o lote.
+- Prevenção básica de duplicidade ao importar lotes.
+- Controle separado de posição comprada e vendida.
+- Venda acima da posição comprada abre posição vendida; compra primeiro recompra/encerra posição vendida e o excedente abre posição comprada.
+- Resultado realizado calculado pelo custo médio, com taxas alocadas proporcionalmente.
+- Exportação CSV e backup JSON.
+
+Limitações e cuidados:
+- OCR usa Tesseract.js via CDN e requer conexão à internet na primeira utilização. A leitura é uma sugestão: revise sempre os dados antes de confirmar.
+- A classificação automática de ações/opções usa o formato do código e pode exigir correção manual.
+- Cotação atual e resultado não realizado ainda não estão conectados a um provedor de mercado. Não há cotação em tempo real nesta versão.
+- Os dados são locais neste navegador/dispositivo; não há sincronização entre dispositivos nem backup automático.
+- Cálculo não contempla ainda exercício/atribuição de opções, vencimento, eventos corporativos, aluguel, IR ou compensação fiscal.
+- A posição vendida é uma modelagem de controle; confirme regras e lançamentos com suas notas de corretagem.
+- O app não se conecta ao login Rico e não envia ordens. Nunca informe senha da corretora.
