@@ -1,0 +1,12 @@
+FIT EDUARDO — VERSÃO 2
+
+Novidades:
+- Metas de calorias e proteínas editáveis ao tocar nos indicadores.
+- Contadores diários de proteína proveniente do whey e de creatina consumida.
+- Jantares adaptados a sanduíches, torradas, ovos, queijos magros, frango e atum.
+- Registro de treino confirmado para qualquer dia da semana e resumo semanal.
+- Três gráficos separados para peso, gordura corporal e cintura, atualizados ao salvar medições.
+- Tela de login integrada ao Firebase Authentication.
+- Ícones PWA 192x192 e 512x512 e cache atualizado.
+
+ANTES DE PUBLICAR: siga integralmente CONFIGURAR-FIREBASE.txt e configure firebase-config.js. Sem essa configuração, o login permanecerá bloqueado por segurança.
