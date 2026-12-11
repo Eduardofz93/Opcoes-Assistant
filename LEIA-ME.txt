@@ -1,4 +1,4 @@
-OPÇÕES ASSISTANT — VERSÃO 0.3.0
+OPÇÕES ASSISTANT — VERSÃO 0.3.1
 
 ARQUIVOS
 - index.html: aplicativo web
@@ -16,8 +16,9 @@ Envie/substitua os arquivos na raiz do repositório e mantenha GitHub Pages em m
 - Em Authentication > Sign-in method, habilite Email/Password.
 - Em Firestore Database, crie o banco de dados.
 - Em Firestore > Rules, publique o conteúdo do arquivo firestore.rules.
-- Abra o app publicado; na tela inicial, cole o JSON firebaseConfig e conecte.
-- Depois, crie conta com e-mail e senha ou entre. A recuperação de senha envia e-mail pelo Firebase.
+- O app já está pré-configurado para o projeto Firebase Options-Assistant e tentará conectar automaticamente.
+- Na tela inicial, crie uma conta com e-mail e senha ou entre. A recuperação de senha envia e-mail pelo Firebase.
+- Se necessário, use Configuração Firebase no aplicativo para substituir a configuração padrão.
 
 O Firebase web config identifica o projeto e não é uma senha privada. A segurança dos dados depende das regras do Firestore. As regras fornecidas restringem leitura e escrita ao UID autenticado.
 
