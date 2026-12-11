@@ -91,12 +91,12 @@
   <div class="row"><span class="small">Conta conectada</span><b id="settingsUser">—</b></div><button id="manageFirebase" class="secondary" style="margin-top:10px">Configuração Firebase</button>
  </div>
  <div class="card" style="margin-top:12px">
-  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.0</b></p><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
+  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.1</b></p><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
  </div>
  <div class="card" style="margin-top:12px"><h3>Dados e segurança</h3><p class="small">Os dados desta versão ficam no armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. Faça exportações periódicas.</p><div class="actions"><button class="secondary" id="backupJson">Exportar backup JSON</button><button class="danger" id="clearAll">Apagar todos os dados</button></div></div>
  <div class="notice" style="margin-top:12px">Esta versão é um protótipo funcional de controle, não uma plataforma de execução de ordens nem uma recomendação de investimento. Não há conexão com o login da Rico.</div>
 </section>
-</main><footer>OPÇÕES ASSISTANT • Versão 0.3 • Não envia ordens à corretora</footer>
+</main><footer>OPÇÕES ASSISTANT • Versão 0.3.1 • Firebase conectado • Não envia ordens à corretora</footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -105,7 +105,7 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.0';
+const APP_VERSION='0.3.1';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -208,7 +208,24 @@ $('refreshQuotes').onclick=async()=>{const token=$('apiToken').value.trim();if(!
 // Verificação de versão publicada no GitHub Pages
 $('checkVersion').onclick=async()=>{ $('versionStatus').textContent='Verificando atualização…';try{const r=await fetch('./version.json?nocache='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Arquivo de versão não encontrado.');const v=await r.json();if(v.version!==APP_VERSION){$('versionStatus').textContent='Nova versão disponível: '+v.version+'. Atualizando o aplicativo…';if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}setTimeout(()=>location.reload(),1200);}else{$('versionStatus').textContent='Você já está usando a versão mais recente ('+APP_VERSION+').';if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}}}catch(e){$('versionStatus').textContent='Não foi possível verificar: '+e.message}};
 $('currentVersion').textContent=APP_VERSION;
-const savedCfg=localStorage.getItem(FIREBASE_KEY);if(savedCfg){try{initFirebase(JSON.parse(savedCfg))}catch(e){showAuthSetup();authMsg('Configuração Firebase inválida: '+e.message)}}else showAuthSetup();
+const DEFAULT_FIREBASE_CONFIG={
+ apiKey:"AIzaSyDE-_-EhmVCljjqS7gaHtD-wiKomvCo0OY",
+ authDomain:"opcoes-assistant.firebaseapp.com",
+ projectId:"opcoes-assistant",
+ storageBucket:"opcoes-assistant.firebasestorage.app",
+ messagingSenderId:"738582768726",
+ appId:"1:738582768726:web:70adf2fda9e840937b9ff7",
+ measurementId:"G-84ML9ZMEF7"
+};
+const savedCfg=localStorage.getItem(FIREBASE_KEY);
+try{
+ const config=savedCfg?JSON.parse(savedCfg):DEFAULT_FIREBASE_CONFIG;
+ if(!savedCfg)localStorage.setItem(FIREBASE_KEY,JSON.stringify(config));
+ initFirebase(config);
+}catch(e){
+ showAuthSetup();
+ authMsg('Configuração Firebase inválida: '+e.message);
+}
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 drawBatch();
