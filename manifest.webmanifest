@@ -1,7 +1,8 @@
 {
-  "name": "Opções Assirant",
-  "short_name": "Assirant",
+  "name": "OPÇÕES ASSISTANT",
+  "short_name": "ASSISTANT",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1421",
   "theme_color": "#101d2c",

@@ -2,16 +2,36 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101d2c"><meta name="description" content="Controle de operações de ações e opções da B3">
+<meta name="theme-color" content="#101d2c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="OPÇÕES ASSISTANT — Controle de operações de ações e opções da B3">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Opções Assirant</title>
+<title>OPÇÕES ASSISTANT</title>
 <style>
 :root{--bg:#0b1421;--panel:#142235;--panel2:#1b2d43;--line:#2b4058;--txt:#edf4fb;--muted:#9fb1c5;--green:#35d39a;--red:#ff6b78;--blue:#6baeff;--gold:#ffc66d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{padding:20px 18px 15px;background:linear-gradient(135deg,#12283a,#101d2c);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}header .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:14px;color:#fff}header .brand b{color:var(--green);font-size:22px}header small{display:block;color:var(--muted);margin-top:5px}.wrap{max-width:980px;margin:auto;padding:16px 14px 95px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.metric label,.muted{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:5px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.tabs{display:flex;gap:7px;overflow:auto;padding:13px 0;position:sticky;top:75px;background:var(--bg);z-index:3}.tabs button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:9px 13px}.tabs button.active{background:#23445a;color:#fff;border-color:#4a7792}.section{display:none}.section.active{display:block}h2{font-size:18px;margin:18px 0 12px}h3{font-size:15px;margin:0 0 12px}button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#246b62;color:white;font-weight:650;cursor:pointer}button.secondary,.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}button.danger{background:#642f3a}button:disabled{opacity:.5}input,select{width:100%;background:#0d1928;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:11px;font:inherit}label.field{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600;background:#102033}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;background:#24384e}.pill.buy{color:var(--green)}.pill.sell{color:var(--red)}.notice{background:#30291d;border:1px solid #66502d;color:#f5d7a4;padding:12px;border-radius:11px;font-size:12px;line-height:1.5}.drop{border:1px dashed #55718c;border-radius:13px;padding:20px;text-align:center;background:#102033}.drop input{margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:24px;color:var(--muted)}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.hidden{display:none!important}footer{position:fixed;bottom:0;left:0;right:0;background:#101d2cf2;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;z-index:5}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:22px}.tabs{top:76px}.formgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
 <body>
-<header><div class="brand"><b>◈</b> OPÇÕES ASSIRANT</div><small>Controle de operações • Ações e opções • B3</small></header>
+<div id="authGate" style="position:fixed;inset:0;z-index:20;background:#081321;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto">
+ <div class="card" style="width:min(100%,440px);padding:22px">
+  <div class="brand" style="font-size:17px;margin-bottom:8px"><b>◈</b> OPÇÕES ASSISTANT</div>
+  <h2 id="authTitle">Acesse sua conta</h2><p class="small" id="authIntro">Entre para sincronizar sua carteira com segurança.</p>
+  <div id="firebaseSetup" class="hidden">
+   <div class="notice">Antes do primeiro acesso, conecte um projeto Firebase. No Console Firebase, crie um app Web e cole abaixo o objeto de configuração fornecido pelo Firebase. A configuração web não é uma senha; a segurança dos dados será aplicada pelas regras do Firestore.</div>
+   <label class="field">Configuração Firebase (JSON)</label><textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+   <div class="actions"><button id="connectFirebase">Conectar Firebase</button></div>
+  </div>
+  <div id="authForms" class="hidden">
+   <label class="field">E-mail</label><input id="authEmail" type="email" autocomplete="username" placeholder="seu@email.com">
+   <label class="field">Senha</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
+   <div class="actions" style="display:grid;grid-template-columns:1fr 1fr"><button id="signInBtn">Entrar</button><button id="signUpBtn" class="secondary">Criar conta</button></div>
+   <button id="resetPasswordBtn" class="secondary" style="width:100%;margin-top:9px">Esqueci minha senha</button>
+   <button id="changeFirebaseBtn" class="secondary" style="width:100%;margin-top:9px">Configurar outro Firebase</button>
+  </div>
+  <p id="authMessage" class="small" role="status" style="margin-top:12px"></p>
+ </div>
+</div>
+
+<header><div class="brand"><b>◈</b> OPÇÕES ASSISTANT</div><small>Controle de operações • Ações e opções • B3</small><div class="row" style="margin-top:9px"><span id="userLabel" class="small">Aguardando autenticação</span><button id="signOutBtn" class="secondary hidden" style="padding:6px 10px;font-size:11px">Sair</button></div></header>
 <main class="wrap">
 <div class="grid" id="summary">
  <div class="card metric"><label>Patrimônio a preço de custo</label><strong id="costTotal">R$ 0,00</strong></div>
@@ -20,10 +40,10 @@
  <div class="card metric"><label>Ativos em carteira</label><strong id="assetCount">0</strong></div>
 </div>
 <nav class="tabs">
-<button class="active" data-tab="dashboard">Painel</button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Ajustes</button>
+<button class="active" data-tab="dashboard">Painel</button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
 </nav>
 <section class="section active" id="dashboard">
- <h2>Visão geral</h2><div class="card"><div class="row"><h3>Minha carteira</h3><span class="pill">Rico • B3</span></div><p class="small">As posições são calculadas a partir das operações confirmadas. Os dados permanecem neste dispositivo nesta versão inicial.</p><div id="dashAssets" class="empty">Nenhuma operação cadastrada.</div></div>
+ <h2>Visão geral</h2><div class="card"><div class="row"><h3>Minha carteira</h3><span class="pill">Rico • B3</span></div><p class="small">As posições são calculadas a partir das operações confirmadas. Com Firebase conectado, seus lançamentos são sincronizados na sua conta.</p><div id="dashAssets" class="empty">Nenhuma operação cadastrada.</div></div>
  <h2>Resultado por ativo</h2><div class="card" id="dashResults"><div class="empty">Seus resultados aparecerão aqui.</div></div>
 </section>
 <section class="section" id="import">
@@ -61,23 +81,35 @@
 <section class="section" id="settings">
  <h2>Configurações</h2>
  <div class="card">
-  <h3>Provedor de cotações</h3><p class="small">A integração de cotação será ativada quando houver uma chave de API válida. Nunca compartilhe sua senha da Rico ou código de autenticação.</p>
-  <label class="field">Chave de API brapi (opcional)</label><input type="password" id="apiToken" placeholder="Cole sua chave da brapi">
-  <div class="actions"><button id="saveToken">Salvar chave neste dispositivo</button><button class="secondary" id="refreshQuotes">Atualizar cotações</button></div>
-  <p class="small">A disponibilidade, frequência e atraso dependem do plano contratado pelo provedor. Dados de opções podem ser de fechamento, não intradiários.</p>
+  <h3>Provedor de cotações — brapi</h3><p class="small">Ações: consulta pela API de cotações. Opções: histórico diário/fechamento, exigindo vencimento cadastrado e plano compatível. A brapi não fornece cotação intradiária de opções neste endpoint.</p>
+  <label class="field">Chave de API brapi</label><input type="password" id="apiToken" placeholder="Cole sua chave da brapi">
+  <div class="actions"><button id="saveToken">Salvar chave</button><button class="secondary" id="refreshQuotes">Atualizar cotações agora</button></div>
+  <p id="quoteStatus" class="small">Cotações ainda não consultadas.</p><p class="small">A chave fica neste navegador. Em um app público, o ideal é mover essa chamada para um backend/proxy para não expor o token no cliente.</p>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Conta e sincronização</h3><p class="small">Autenticação e sincronização por usuário via Firebase Authentication e Cloud Firestore.</p>
+  <div class="row"><span class="small">Conta conectada</span><b id="settingsUser">—</b></div><button id="manageFirebase" class="secondary" style="margin-top:10px">Configuração Firebase</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.0</b></p><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
  </div>
  <div class="card" style="margin-top:12px"><h3>Dados e segurança</h3><p class="small">Os dados desta versão ficam no armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. Faça exportações periódicas.</p><div class="actions"><button class="secondary" id="backupJson">Exportar backup JSON</button><button class="danger" id="clearAll">Apagar todos os dados</button></div></div>
  <div class="notice" style="margin-top:12px">Esta versão é um protótipo funcional de controle, não uma plataforma de execução de ordens nem uma recomendação de investimento. Não há conexão com o login da Rico.</div>
 </section>
-</main><footer>OPÇÕES ASSIRANT • Versão 0.2 • Não envia ordens à corretora</footer>
+</main><footer>OPÇÕES ASSISTANT • Versão 0.3 • Não envia ordens à corretora</footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
+let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
+const APP_VERSION='0.3.0';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem(KEY,JSON.stringify(trades));render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(trades));render();if(currentUser&&db)syncTradesToCloud().catch(e=>console.warn('Falha ao sincronizar:',e))}
 function positions(){
  const map={};
  [...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created).forEach(t=>{
@@ -97,12 +129,13 @@ function positions(){
 }
 function render(){
  const ps=positions(), invested=ps.reduce((s,p)=>s+p.longCost,0), realized=ps.reduce((s,p)=>s+p.realized,0), shortOpen=ps.reduce((s,p)=>s+p.shortProceeds,0);
+ const openPL=ps.reduce((s,p)=>{const q=quotePrices[p.ticker];if(!q)return s;return s+(p.longQty?(p.longQty*q.price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*q.price):0)},0);
  $('costTotal').textContent=money(invested);$('realized').textContent=money(realized);$('realized').className=realized>=0?'positive':'negative';
- $('openResult').textContent='Aguardando cotação';$('assetCount').textContent=ps.filter(p=>p.longQty>0||p.shortQty>0).length;
+ $('openResult').textContent=Object.keys(quotePrices).length?money(openPL):'Aguardando cotação';$('openResult').className=openPL>=0?'positive':'negative';$('assetCount').textContent=ps.filter(p=>p.longQty>0||p.shortQty>0).length;
  const active=ps.filter(p=>p.longQty>0||p.shortQty>0);
  $('dashAssets').innerHTML=active.length?active.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.ticker)}</b><div class="small">${esc(p.type)} • Comprada: ${p.longQty} • Vendida: ${p.shortQty}</div></div><b>${money(p.longCost||p.shortProceeds)}</b></div>`).join(''):'<div class="empty">Nenhuma operação cadastrada.</div>';
  $('dashResults').innerHTML=ps.length?ps.map(p=>`<div class="row" style="padding:8px 0"><span>${esc(p.ticker)}</span><b class="${p.realized>=0?'positive':'negative'}">${money(p.realized)}</b></div>`).join(''):'<div class="empty">Seus resultados aparecerão aqui.</div>';
- $('portfolioRows').innerHTML=active.length?active.map(p=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.type)}</td><td>${p.longQty}</td><td>${p.shortQty}</td><td>${p.longQty?money(p.longCost/p.longQty):'—'}</td><td>${money(p.longCost||p.shortProceeds)}</td><td>—</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Sem posições.</td></tr>';
+ $('portfolioRows').innerHTML=active.length?active.map(p=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.type)}</td><td>${p.longQty}</td><td>${p.shortQty}</td><td>${p.longQty?money(p.longCost/p.longQty):'—'}</td><td>${money(p.longCost||p.shortProceeds)}</td><td>${quotePrices[p.ticker]?money(quotePrices[p.ticker].price):'—'}</td><td>${quotePrices[p.ticker]?money((p.longQty?(p.longQty*quotePrices[p.ticker].price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*quotePrices[p.ticker].price):0)):'—'}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Sem posições.</td></tr>';
  $('tradeRows').innerHTML=trades.length?[...trades].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(t=>`<tr><td>${t.date.split('-').reverse().join('/')}</td><td><b>${esc(t.ticker)}</b></td><td>${esc(t.assetType)}</td><td><span class="pill ${t.side==='Compra'?'buy':'sell'}">${t.side}</span></td><td>${t.qty}</td><td>${money(t.price)}</td><td>${money(t.fees)}</td><td>${money(t.qty*t.price)}</td><td><button class="danger" style="padding:6px 9px" onclick="deleteTrade('${t.id}')">Excluir</button></td></tr>`).join(''):'<tr><td colspan="9" class="empty">Nenhuma operação.</td></tr>';
 }
 window.deleteTrade=id=>{if(confirm('Excluir esta operação?')){trades=trades.filter(t=>t.id!==id);save()}};
@@ -139,9 +172,44 @@ $('exportCsv').onclick=()=>download('opcoes-assirant-operacoes.csv','\ufeffData;
 function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 $('backupJson').onclick=()=>download('opcoes-assirant-backup.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),trades},null,2),'application/json');
 $('clearAll').onclick=()=>{if(confirm('Tem certeza? Esta ação apaga todas as operações salvas neste navegador.')){trades=[];save()}};
-$('saveToken').onclick=()=>{localStorage.setItem('assirant_brapi_token',$('apiToken').value.trim());alert('Chave salva neste dispositivo. A conexão com cotações ainda será ativada em uma versão futura.');};
+
+// Firebase Authentication + Cloud Firestore
+const FIREBASE_KEY='assirant_firebase_config_v1';
+function authMsg(t){$('authMessage').textContent=t}
+function showAuthSetup(){ $('firebaseSetup').classList.remove('hidden');$('authForms').classList.add('hidden');$('authTitle').textContent='Conectar ao Firebase';$('authIntro').textContent='Configure seu projeto uma única vez para habilitar login e sincronização.';$('authGate').style.display='flex'; }
+function initFirebase(config){
+ if(!window.firebase)throw new Error('SDK Firebase não carregou. Verifique a conexão com a internet.');
+ if(firebaseApp){try{firebaseApp.delete()}catch(e){}}
+ firebaseApp=firebase.initializeApp(config);auth=firebase.auth();db=firebase.firestore();auth.languageCode='pt-BR';
+ $('firebaseSetup').classList.add('hidden');$('authForms').classList.remove('hidden');$('authTitle').textContent='Acesse sua conta';$('authIntro').textContent='Entre ou crie uma conta para sincronizar seus lançamentos.';
+ auth.onAuthStateChanged(async user=>{
+  currentUser=user||null;
+  if(user){$('authGate').style.display='none';$('userLabel').textContent=user.email||'Conta conectada';$('settingsUser').textContent=user.email||'Conectado';$('signOutBtn').classList.remove('hidden');await loadTradesFromCloud();}
+  else{$('authGate').style.display='flex';$('userLabel').textContent='Não conectado';$('settingsUser').textContent='Desconectado';$('signOutBtn').classList.add('hidden');}
+ });
+}
+$('connectFirebase').onclick=()=>{try{const cfg=JSON.parse($('firebaseConfigInput').value);if(!cfg.apiKey||!cfg.projectId||!cfg.appId)throw new Error('O JSON precisa conter apiKey, projectId e appId.');localStorage.setItem(FIREBASE_KEY,JSON.stringify(cfg));initFirebase(cfg);authMsg('Firebase conectado. Agora entre ou crie sua conta.')}catch(e){authMsg('Não foi possível conectar: '+e.message)}};
+$('signInBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('authEmail').value.trim(),$('authPassword').value);authMsg('Login realizado.')}catch(e){authMsg(firebaseError(e))}};
+$('signUpBtn').onclick=async()=>{try{const email=$('authEmail').value.trim(),pass=$('authPassword').value;if(pass.length<6)throw new Error('Use uma senha com pelo menos 6 caracteres.');await auth.createUserWithEmailAndPassword(email,pass);authMsg('Conta criada com sucesso.')}catch(e){authMsg(firebaseError(e))}};
+$('resetPasswordBtn').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw new Error('Informe seu e-mail no campo acima.');await auth.sendPasswordResetEmail(email);authMsg('Enviamos um e-mail com o link para redefinir sua senha.')}catch(e){authMsg(firebaseError(e))}};
+$('signOutBtn').onclick=()=>auth?.signOut();
+$('changeFirebaseBtn').onclick=showAuthSetup;$('manageFirebase').onclick=()=>{ $('firebaseConfigInput').value=localStorage.getItem(FIREBASE_KEY)||'';showAuthSetup();};
+function firebaseError(e){const map={'auth/email-already-in-use':'Este e-mail já possui cadastro.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'Senha muito fraca.','auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/operation-not-allowed':'Ative E-mail/Senha em Authentication > Sign-in method no Firebase.'};return map[e.code]||e.message||'Erro de autenticação.'}
+async function loadTradesFromCloud(){if(!currentUser||!db)return;try{const ref=db.collection('users').doc(currentUser.uid).collection('appData').doc('portfolio');const snap=await ref.get();if(snap.exists){const remote=snap.data().trades||[];const merged=[...remote];const keys=new Set(remote.map(t=>t.id));trades.forEach(t=>{if(!keys.has(t.id))merged.push(t)});trades=merged;}localStorage.setItem(KEY,JSON.stringify(trades));await ref.set({trades,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});cloudReady=true;render();}catch(e){authMsg('Login OK, mas não foi possível sincronizar. Confira as regras do Firestore: '+e.message)}}
+async function syncTradesToCloud(){if(!currentUser||!db)return;const ref=db.collection('users').doc(currentUser.uid).collection('appData').doc('portfolio');await ref.set({trades,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
+// cotações brapi: ações em tempo real conforme cobertura/plano; opções em fechamento diário
 $('apiToken').value=localStorage.getItem('assirant_brapi_token')||'';
-$('refreshQuotes').onclick=()=>alert('A conexão com o provedor de cotações será implementada na próxima etapa, após definir a fonte e o nível de atualização.');
+$('saveToken').onclick=()=>{localStorage.setItem('assirant_brapi_token',$('apiToken').value.trim());$('quoteStatus').textContent='Chave salva neste navegador.'};
+$('refreshQuotes').onclick=async()=>{const token=$('apiToken').value.trim();if(!token)return alert('Informe sua chave brapi e clique em Salvar chave.');const tickers=[...new Set(positions().filter(p=>p.longQty||p.shortQty).map(p=>p.ticker))];if(!tickers.length)return alert('Cadastre operações antes de consultar cotações.');$('quoteStatus').textContent='Consultando cotações…';let ok=0,errors=[];
+ const stocks=tickers.filter(t=>/^[A-Z]{4}\d{1,2}$/.test(t));const options=tickers.filter(t=>!stocks.includes(t));
+ if(stocks.length){try{const url='https://brapi.dev/api/v2/stocks/quote?symbols='+encodeURIComponent(stocks.join(','));const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});const j=await r.json();if(!r.ok)throw new Error(j.message||'HTTP '+r.status);(j.results||[]).forEach(x=>{const d=x.data||x;if(d.regularMarketPrice!=null){quotePrices[x.requestedSymbol||x.symbol]={price:Number(d.regularMarketPrice),time:d.regularMarketTime||j.requestedAt,source:'brapi'}}});ok+=Object.keys(quotePrices).length;}catch(e){errors.push('Ações: '+e.message)}}
+ for(const sym of options){const tr=[...trades].reverse().find(t=>t.ticker===sym&&t.expiry);if(!tr){errors.push(sym+': informe o vencimento da opção no cadastro para consultar o histórico.');continue;}try{const url='https://brapi.dev/api/v2/options/historical?symbol='+encodeURIComponent(sym)+'&expirationDate='+encodeURIComponent(tr.expiry)+'&sortOrder=desc';const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});const j=await r.json();if(!r.ok)throw new Error(j.message||'HTTP '+r.status);const h=j.option?.history||[];if(h.length){quotePrices[sym]={price:Number(h[0].close??h[0].average),time:new Date(h[0].date*1000).toISOString(),source:'brapi fechamento'};ok++;}else errors.push(sym+': sem negócios recentes no histórico.');}catch(e){errors.push(sym+': '+e.message)}}
+ render();$('quoteStatus').textContent=ok+' cotação(ões) atualizada(s). '+(errors.length?'Avisos: '+errors.join(' | '):'');};
+// Verificação de versão publicada no GitHub Pages
+$('checkVersion').onclick=async()=>{ $('versionStatus').textContent='Verificando atualização…';try{const r=await fetch('./version.json?nocache='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Arquivo de versão não encontrado.');const v=await r.json();if(v.version!==APP_VERSION){$('versionStatus').textContent='Nova versão disponível: '+v.version+'. Atualizando o aplicativo…';if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}setTimeout(()=>location.reload(),1200);}else{$('versionStatus').textContent='Você já está usando a versão mais recente ('+APP_VERSION+').';if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}}}catch(e){$('versionStatus').textContent='Não foi possível verificar: '+e.message}};
+$('currentVersion').textContent=APP_VERSION;
+const savedCfg=localStorage.getItem(FIREBASE_KEY);if(savedCfg){try{initFirebase(JSON.parse(savedCfg))}catch(e){showAuthSetup();authMsg('Configuração Firebase inválida: '+e.message)}}else showAuthSetup();
+
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 drawBatch();
 render();

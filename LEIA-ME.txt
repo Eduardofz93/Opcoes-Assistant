@@ -1,26 +1,43 @@
-OPÇÕES ASSIRANT — VERSÃO 0.2
+OPÇÕES ASSISTANT — VERSÃO 0.3.0
 
-Como testar no Android:
-1. Publique os arquivos em um serviço HTTPS (por exemplo, GitHub Pages).
-2. Abra o endereço no Chrome do Android.
-3. Menu do navegador > Instalar aplicativo / Adicionar à tela inicial.
+ARQUIVOS
+- index.html: aplicativo web
+- manifest.webmanifest: identidade PWA
+- sw.js: cache/offline e atualização
+- version.json: versão publicada
+- firestore.rules: regras sugeridas do Cloud Firestore
 
-Novidades da versão 0.2:
-- Importação de várias imagens em um único lote.
-- OCR tenta identificar cada operação da tela de ordens da Rico.
-- Revisão editável de data, código, tipo, compra/venda, quantidade, preço e taxas antes de confirmar.
-- Pré-lote com as duas operações do print enviado: PETRL474 (compra 400 a R$ 0,19) e ANIMX280 (venda 1.000 a R$ 0,11). Confirme para importar ou limpe o lote.
-- Prevenção básica de duplicidade ao importar lotes.
-- Controle separado de posição comprada e vendida.
-- Venda acima da posição comprada abre posição vendida; compra primeiro recompra/encerra posição vendida e o excedente abre posição comprada.
-- Resultado realizado calculado pelo custo médio, com taxas alocadas proporcionalmente.
-- Exportação CSV e backup JSON.
+1) PUBLICAÇÃO NO GITHUB PAGES
+Envie/substitua os arquivos na raiz do repositório e mantenha GitHub Pages em main / (root).
 
-Limitações e cuidados:
-- OCR usa Tesseract.js via CDN e requer conexão à internet na primeira utilização. A leitura é uma sugestão: revise sempre os dados antes de confirmar.
-- A classificação automática de ações/opções usa o formato do código e pode exigir correção manual.
-- Cotação atual e resultado não realizado ainda não estão conectados a um provedor de mercado. Não há cotação em tempo real nesta versão.
-- Os dados são locais neste navegador/dispositivo; não há sincronização entre dispositivos nem backup automático.
-- Cálculo não contempla ainda exercício/atribuição de opções, vencimento, eventos corporativos, aluguel, IR ou compensação fiscal.
-- A posição vendida é uma modelagem de controle; confirme regras e lançamentos com suas notas de corretagem.
-- O app não se conecta ao login Rico e não envia ordens. Nunca informe senha da corretora.
+2) CONFIGURAR FIREBASE
+- Acesse https://console.firebase.google.com/ e crie um projeto.
+- Adicione um aplicativo Web (</>), registre o app e copie o objeto firebaseConfig.
+- Em Authentication > Sign-in method, habilite Email/Password.
+- Em Firestore Database, crie o banco de dados.
+- Em Firestore > Rules, publique o conteúdo do arquivo firestore.rules.
+- Abra o app publicado; na tela inicial, cole o JSON firebaseConfig e conecte.
+- Depois, crie conta com e-mail e senha ou entre. A recuperação de senha envia e-mail pelo Firebase.
+
+O Firebase web config identifica o projeto e não é uma senha privada. A segurança dos dados depende das regras do Firestore. As regras fornecidas restringem leitura e escrita ao UID autenticado.
+
+3) COTAÇÕES BRAPI
+- Crie conta em https://brapi.dev/login e consulte a chave em https://brapi.dev/dashboard.
+- No app > Configurações, cole a chave e salve; depois toque em Atualizar cotações agora.
+- Ações: endpoint /api/v2/stocks/quote.
+- Opções: endpoint /api/v2/options/historical; exige vencimento cadastrado e plano Pro. O histórico de opções é de fim de dia, não cotação em tempo real.
+- Ações: a brapi documenta cotações em tempo real, sujeitas a plano, cobertura, disponibilidade e condições do provedor.
+- A chave brapi é armazenada no navegador e enviada pelo cliente. Para uso multiusuário público, mover chamadas para backend/proxy é recomendado para não expor o token no navegador.
+
+4) DADOS E SINCRONIZAÇÃO
+- Operações ficam no Firestore em users/{uid}/appData/portfolio e também em cache local.
+- Ao primeiro login, dados locais são mesclados com dados da nuvem pelo ID da operação.
+- Faça backup CSV/JSON antes de mudanças importantes.
+
+LIMITAÇÕES E CUIDADOS
+- O login usa e-mail/senha (o e-mail funciona como identificador de usuário).
+- Esta versão não se conecta à conta da Rico e não envia ordens.
+- OCR continua sendo uma leitura auxiliar que exige conferência humana.
+- Cotações de opções são de fechamento, e podem não existir em dias sem negócio.
+- A chave da brapi no navegador não é um segredo seguro contra usuários com acesso ao próprio dispositivo.
+- Não usar como controle fiscal definitivo sem validar taxas, eventos corporativos e regras tributárias.
