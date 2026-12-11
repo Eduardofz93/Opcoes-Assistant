@@ -111,12 +111,12 @@
   <div class="row"><span class="small">Conta conectada</span><b id="settingsUser">—</b></div><button id="manageFirebase" class="secondary" style="margin-top:10px">Configuração Firebase</button>
  </div>
  <div class="card" style="margin-top:12px">
-  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.2</b></p><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
+  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.3</b></p><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
  </div>
  <div class="card" style="margin-top:12px"><h3>Dados e segurança</h3><p class="small">Os dados desta versão ficam no armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. Faça exportações periódicas.</p><div class="actions"><button class="secondary" id="backupJson">Exportar backup JSON</button><button class="danger" id="clearAll">Apagar todos os dados</button></div></div>
  <div class="notice" style="margin-top:12px">Esta versão é um protótipo funcional de controle, não uma plataforma de execução de ordens nem uma recomendação de investimento. Não há conexão com o login da Rico.</div>
 </section>
-</main><footer>OPÇÕES ASSISTANT • Versão 0.3.2 • Firebase conectado • Não envia ordens à corretora</footer>
+</main><footer>OPÇÕES ASSISTANT • Versão 0.3.3 • Firebase conectado • Não envia ordens à corretora</footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -125,7 +125,7 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.2';
+const APP_VERSION='0.3.3';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
