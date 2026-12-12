@@ -338,7 +338,7 @@ function updateInstallButton(){
  if(!installButton)return;
  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  installButton.textContent=standalone?'Aplicativo já instalado':'Instalar no smartphone';
- installButton.disabled=standalone||!deferredInstallPrompt;
+ installButton.disabled=standalone;
 }
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;updateInstallButton()});
 window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallButton();$('versionStatus').textContent='Opções Assistant instalado com sucesso.'});
