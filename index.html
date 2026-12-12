@@ -7,6 +7,7 @@
 <title>OPÇÕES ASSISTANT</title>
 <style>
 :root{--bg:#0b1421;--panel:#142235;--panel2:#1b2d43;--line:#2b4058;--txt:#edf4fb;--muted:#9fb1c5;--green:#35d39a;--red:#ff6b78;--blue:#6baeff;--gold:#ffc66d}
+.result-chart{width:100%;overflow-x:auto;min-height:190px;padding-top:8px}.result-chart svg{display:block;width:100%;min-width:520px;height:auto}.result-chart .axis{stroke:var(--line);stroke-width:1}.result-chart .bar-positive{fill:var(--green)}.result-chart .bar-negative{fill:var(--red)}.result-chart text{fill:var(--muted);font:11px system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{padding:20px 18px 15px;background:linear-gradient(135deg,#12283a,#101d2c);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}header .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;font-size:14px;color:#fff}header .brand b{color:var(--green);font-size:22px}header small{display:block;color:var(--muted);margin-top:5px}.wrap{max-width:980px;margin:auto;padding:16px 14px 95px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.metric label,.muted{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:5px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.tabs{display:flex;gap:7px;overflow:auto;padding:13px 0;position:sticky;top:75px;background:var(--bg);z-index:3}.tabs button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:9px 13px}.tabs button.active{background:#23445a;color:#fff;border-color:#4a7792}.section{display:none}.section.active{display:block}h2{font-size:18px;margin:18px 0 12px}h3{font-size:15px;margin:0 0 12px}button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#246b62;color:white;font-weight:650;cursor:pointer}button.secondary,.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}button.danger{background:#642f3a}button:disabled{opacity:.5}input,select{width:100%;background:#0d1928;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:11px;font:inherit}label.field{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600;background:#102033}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;background:#24384e}.pill.buy{color:var(--green)}.pill.sell{color:var(--red)}.notice{background:#30291d;border:1px solid #66502d;color:#f5d7a4;padding:12px;border-radius:11px;font-size:12px;line-height:1.5}.drop{border:1px dashed #55718c;border-radius:13px;padding:20px;text-align:center;background:#102033}.drop input{margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:24px;color:var(--muted)}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;z-index:30;background:#020812d9;display:flex;align-items:center;justify-content:center;padding:18px}.modal-card{width:min(100%,440px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 60px #0009}.modal-card h2{margin:0 0 8px}.modal-error{color:var(--red);font-size:13px;min-height:20px;margin-top:10px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}footer{position:fixed;bottom:0;left:0;right:0;background:#101d2cf2;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;z-index:5}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:22px}.tabs{top:76px}.formgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
@@ -60,12 +61,32 @@
  <div class="card metric"><label>Ativos em carteira</label><strong id="assetCount">0</strong></div>
 </div>
 <nav class="tabs">
-<button class="active" data-tab="dashboard">Painel</button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
+<button class="active" data-tab="dashboard">Painel</button><button data-tab="results">Resultados</button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
 </nav>
 <section class="section active" id="dashboard">
  <h2>Visão geral</h2><div class="card"><div class="row"><h3>Minha carteira</h3><span class="pill">Rico • B3</span></div><p class="small">As posições são calculadas a partir das operações confirmadas. Com Firebase conectado, seus lançamentos são sincronizados na sua conta.</p><div id="dashAssets" class="empty">Nenhuma operação cadastrada.</div></div>
  <h2>Resultado por ativo</h2><div class="card" id="dashResults"><div class="empty">Seus resultados aparecerão aqui.</div></div>
 </section>
+
+<section class="section" id="results">
+ <h2>Resultados da carteira</h2>
+ <p class="small">Rentabilidade das operações efetivamente encerradas. O percentual de cada período corresponde ao resultado realizado dividido pelo custo das posições encerradas no período, com taxas.</p>
+ <div class="grid" style="margin-bottom:12px">
+  <div class="card metric"><label>Lucro/prejuízo realizado</label><strong id="resultsTotal">R$ 0,00</strong></div>
+  <div class="card metric"><label>Rentabilidade realizada</label><strong id="resultsPercent">0,00%</strong></div>
+  <div class="card metric"><label>Encerramentos</label><strong id="resultsClosed">0</strong></div>
+  <div class="card metric"><label>Capital encerrado</label><strong id="resultsBasis">R$ 0,00</strong></div>
+ </div>
+ <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado semanal</h3><span class="pill">12 semanas</span></div><div id="weeklyChart" class="result-chart"></div></div>
+ <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado mensal</h3><span class="pill">12 meses</span></div><div id="monthlyChart" class="result-chart"></div></div>
+ <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado anual</h3><span class="pill">5 anos</span></div><div id="yearlyChart" class="result-chart"></div></div>
+ <h2>Top 5 — melhores opções</h2>
+ <div class="card"><p class="small">Ranking pelo lucro nominal acumulado por código, considerando somente quantidades encerradas.</p>
+  <div class="tablewrap"><table style="min-width:440px"><thead><tr><th>#</th><th>Código</th><th>Resultado nominal</th><th>Rentabilidade</th></tr></thead><tbody id="topOptionsRows"><tr><td colspan="4" class="empty">Ainda não há opções encerradas.</td></tr></tbody></table></div>
+ </div>
+ <p class="small" style="margin-top:10px">Posições em aberto não entram nestes gráficos nem no ranking. Compras e vendas parciais são contabilizadas somente na parcela efetivamente encerrada, pelo preço médio, incluindo taxas.</p>
+</section>
+
 <section class="section" id="import">
  <h2>Importar operação por imagem</h2>
  <div class="drop"><strong>Selecione um print ou foto da Rico</strong><p class="small">Formatos: JPG, PNG ou WEBP. A leitura OCR é uma pré-leitura; confirme todos os campos antes de registrar.</p><input type="file" id="imageFile" accept="image/*" multiple></div>
@@ -125,7 +146,7 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.3';
+const APP_VERSION='0.3.4';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -147,7 +168,75 @@ function positions(){
  });
  return Object.values(map);
 }
+
+function realizedEvents(){
+ const state={},events=[];
+ [...trades].sort((a,b)=>a.date.localeCompare(b.date)||(Number(a.created)||0)-(Number(b.created)||0)).forEach(t=>{
+  const p=state[t.ticker] ||= {longQty:0,longCost:0,shortQty:0,shortProceeds:0};
+  const q=Number(t.qty)||0,price=Number(t.price)||0,fees=Number(t.fees)||0;
+  if(!q||!price)return;
+  const feePer=fees/q;
+  if(t.side==='Compra'){
+   const cover=Math.min(q,p.shortQty);
+   if(cover){
+    const avg=p.shortQty?p.shortProceeds/p.shortQty:0,basis=avg*cover;
+    const pnl=basis-(cover*price+cover*feePer);
+    events.push({date:t.date,ticker:t.ticker,type:t.assetType,pnl,basis});
+    p.shortProceeds-=basis;p.shortQty-=cover;
+   }
+   const remaining=q-cover;
+   if(remaining){p.longQty+=remaining;p.longCost+=remaining*price+remaining*feePer;}
+  }else{
+   const close=Math.min(q,p.longQty);
+   if(close){
+    const avg=p.longQty?p.longCost/p.longQty:0,basis=avg*close;
+    const pnl=close*price-close*feePer-basis;
+    events.push({date:t.date,ticker:t.ticker,type:t.assetType,pnl,basis});
+    p.longCost-=basis;p.longQty-=close;
+   }
+   const remaining=q-close;
+   if(remaining){p.shortQty+=remaining;p.shortProceeds+=remaining*price-remaining*feePer;}
+  }
+ });
+ return events.filter(e=>e.basis>0&&Number.isFinite(e.pnl));
+}
+function resultPeriodKey(date,kind){
+ const d=new Date(date+'T12:00:00');
+ if(kind==='year')return String(d.getFullYear());
+ if(kind==='month')return date.slice(0,7);
+ d.setDate(d.getDate()-((d.getDay()+6)%7));
+ return d.toISOString().slice(0,10);
+}
+function resultPeriodLabel(key,kind){
+ if(kind==='year')return key;
+ if(kind==='month'){const [y,m]=key.split('-');return m+'/'+y.slice(2);}
+ return new Date(key+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+}
+function renderResultChart(id,kind,count){
+ const el=$(id),now=new Date(),keys=[];
+ if(kind==='year'){for(let i=count-1;i>=0;i--)keys.push(String(now.getFullYear()-i));}
+ else if(kind==='month'){for(let i=count-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}}
+ else {const monday=new Date(now);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));for(let i=count-1;i>=0;i--){const d=new Date(monday);d.setDate(d.getDate()-7*i);keys.push(d.toISOString().slice(0,10));}}
+ const events=realizedEvents();
+ const series=keys.map(key=>{const rows=events.filter(e=>resultPeriodKey(e.date,kind)===key),pnl=rows.reduce((s,e)=>s+e.pnl,0),basis=rows.reduce((s,e)=>s+e.basis,0);return {key,label:resultPeriodLabel(key,kind),pnl,basis,pct:basis?pnl/basis*100:0,count:rows.length};});
+ const max=Math.max(1,...series.map(x=>Math.abs(x.pct))),w=640,h=198,mid=115,plotH=82,slot=w/series.length,bw=Math.min(26,slot*.62);
+ const bars=series.map((x,i)=>{const bh=x.basis?Math.max(2,Math.abs(x.pct)/max*plotH):0,xpos=i*slot+(slot-bw)/2,y=x.pct>=0?mid-bh:mid;return '<g><title>'+x.label+': '+x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% | '+money(x.pnl)+' | '+x.count+' encerramento(s)</title><rect class="'+(x.pct>=0?'bar-positive':'bar-negative')+'" x="'+xpos.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" opacity="'+(x.basis?1:.14)+'"/><text x="'+(i*slot+slot/2).toFixed(1)+'" y="178" text-anchor="middle">'+esc(x.label)+'</text></g>';}).join('');
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Rentabilidade percentual '+kind+'"><line class="axis" x1="8" y1="'+mid+'" x2="'+(w-8)+'" y2="'+mid+'"/>'+bars+'<text x="8" y="13">Escala: ±'+max.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</text><text x="8" y="194">Linha central: 0% | Passe o cursor nas barras para ver detalhes</text></svg><div class="small" style="text-align:center">'+(series.some(x=>x.count)?'Verde: lucro • Vermelho: prejuízo • Sem barra: sem encerramentos no período.':'Ainda não há operações encerradas neste intervalo.')+'</div>';
+}
+function renderResults(){
+ const events=realizedEvents(),total=events.reduce((s,e)=>s+e.pnl,0),basis=events.reduce((s,e)=>s+e.basis,0),pct=basis?total/basis*100:0;
+ $('resultsTotal').textContent=money(total);$('resultsTotal').className=total>=0?'positive':'negative';
+ $('resultsPercent').textContent=pct.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';$('resultsPercent').className=pct>=0?'positive':'negative';
+ $('resultsClosed').textContent=events.length.toLocaleString('pt-BR');$('resultsBasis').textContent=money(basis);
+ renderResultChart('weeklyChart','week',12);renderResultChart('monthlyChart','month',12);renderResultChart('yearlyChart','year',5);
+ const byTicker={};
+ events.filter(e=>e.type==='Opção').forEach(e=>{const p=byTicker[e.ticker] ||= {ticker:e.ticker,pnl:0,basis:0};p.pnl+=e.pnl;p.basis+=e.basis;});
+ const top=Object.values(byTicker).filter(x=>x.basis>0).sort((a,b)=>b.pnl-a.pnl).slice(0,5);
+ $('topOptionsRows').innerHTML=top.length?top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.ticker)+'</b></td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+money(x.pnl)+'</td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+(x.pnl/x.basis*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%</td></tr>').join(''):'<tr><td colspan="4" class="empty">Nenhuma opção encerrada ainda.</td></tr>';
+}
+
 function render(){
+ renderResults();
  const ps=positions(), invested=ps.reduce((s,p)=>s+p.longCost,0), realized=ps.reduce((s,p)=>s+p.realized,0), shortOpen=ps.reduce((s,p)=>s+p.shortProceeds,0);
  const openPL=ps.reduce((s,p)=>{const q=quotePrices[p.ticker];if(!q)return s;return s+(p.longQty?(p.longQty*q.price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*q.price):0)},0);
  $('costTotal').textContent=money(invested);$('realized').textContent=money(realized);$('realized').className=realized>=0?'positive':'negative';
