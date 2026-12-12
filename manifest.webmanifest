@@ -1,11 +1,19 @@
 {
   "name": "OPÇÕES ASSISTANT",
-  "short_name": "ASSISTANT",
+  "short_name": "OPÇÕES",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1421",
   "theme_color": "#101d2c",
   "description": "Controle de operações de ações e opções da B3",
-  "icons": []
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
