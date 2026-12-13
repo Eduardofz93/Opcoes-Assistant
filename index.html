@@ -156,7 +156,7 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.8';
+const APP_VERSION='0.3.9';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -371,7 +371,7 @@ $('resetPasswordBtn').onclick=async()=>{try{const email=$('authEmail').value.tri
 $('signOutBtn').onclick=()=>auth?.signOut();
 $('changeFirebaseBtn').onclick=showAuthSetup;$('manageFirebase').onclick=()=>{ $('firebaseConfigInput').value=localStorage.getItem(FIREBASE_KEY)||'';showAuthSetup();};
 function firebaseError(e){const map={'auth/email-already-in-use':'Este e-mail já possui cadastro.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'Senha muito fraca.','auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/operation-not-allowed':'Ative E-mail/Senha em Authentication > Sign-in method no Firebase.'};return map[e.code]||e.message||'Erro de autenticação.'}
-async function loadTradesFromCloud(){if(!currentUser||!db)return;try{const ref=db.collection('users').doc(currentUser.uid).collection('appData').doc('portfolio');const snap=await ref.get();if(snap.exists){const remote=snap.data().trades||[];const merged=[...remote];const keys=new Set(remote.map(t=>t.id));trades.forEach(t=>{if(!keys.has(t.id))merged.push(t)});trades=merged;}const normalized=normalizeTradeTypes(trades);trades=normalized.trades;localStorage.setItem(KEY,JSON.stringify(trades));await ref.set({trades,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});cloudReady=true;render();catch(e){authMsg('Login OK, mas não foi possível sincronizar. Confira as regras do Firestore: '+e.message)}}
+async function loadTradesFromCloud(){if(!currentUser||!db)return;try{const ref=db.collection('users').doc(currentUser.uid).collection('appData').doc('portfolio');const snap=await ref.get();if(snap.exists){const remote=snap.data().trades||[];const merged=[...remote];const keys=new Set(remote.map(t=>t.id));trades.forEach(t=>{if(!keys.has(t.id))merged.push(t)});trades=merged;}const normalized=normalizeTradeTypes(trades);trades=normalized.trades;localStorage.setItem(KEY,JSON.stringify(trades));await ref.set({trades,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});cloudReady=true;render();}catch(e){authMsg('Login OK, mas não foi possível sincronizar. Confira as regras do Firestore: '+e.message)}}
 async function syncTradesToCloud(){if(!currentUser||!db)return;const ref=db.collection('users').doc(currentUser.uid).collection('appData').doc('portfolio');await ref.set({trades,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
 // cotações brapi: ações em tempo real conforme cobertura/plano; opções em fechamento diário
 $('apiToken').value=localStorage.getItem('assirant_brapi_token')||'';
