@@ -80,21 +80,21 @@
 
 <section class="section" id="results">
  <h2>Resultados da carteira</h2>
- <p class="small">Rentabilidade das operações efetivamente encerradas. O percentual de cada período corresponde ao resultado realizado dividido pelo custo das posições encerradas no período, com taxas.</p>
+ <p class="small">Resultado consolidado das operações encerradas e das posições em andamento. As posições abertas consideram a cotação mais recente disponível; quando não houver cotação, serão sinalizadas como pendentes.</p>
  <div class="grid" style="margin-bottom:12px">
-  <div class="card metric"><label>Lucro/prejuízo realizado</label><strong id="resultsTotal">R$ 0,00</strong></div>
-  <div class="card metric"><label>Rentabilidade realizada</label><strong id="resultsPercent">0,00%</strong></div>
-  <div class="card metric"><label>Encerramentos</label><strong id="resultsClosed">0</strong></div>
-  <div class="card metric"><label>Capital encerrado</label><strong id="resultsBasis">R$ 0,00</strong></div>
+  <div class="card metric"><label>Lucro/prejuízo total</label><strong id="resultsTotal">R$ 0,00</strong></div>
+  <div class="card metric"><label>Rentabilidade total</label><strong id="resultsPercent">0,00%</strong></div>
+  <div class="card metric"><label>Operações consideradas</label><strong id="resultsClosed">0</strong></div>
+  <div class="card metric"><label>Capital considerado</label><strong id="resultsBasis">R$ 0,00</strong></div>
  </div>
  <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado semanal</h3><span class="pill">12 semanas</span></div><div id="weeklyChart" class="result-chart"></div></div>
  <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado mensal</h3><span class="pill">12 meses</span></div><div id="monthlyChart" class="result-chart"></div></div>
  <div class="card" style="margin-bottom:12px"><div class="row"><h3>Resultado anual</h3><span class="pill">5 anos</span></div><div id="yearlyChart" class="result-chart"></div></div>
  <h2>Top 5 — melhores opções</h2>
- <div class="card"><p class="small">Ranking pelo lucro nominal acumulado por código, considerando somente quantidades encerradas.</p>
+ <div class="card"><p class="small">Ranking pelo resultado acumulado por código, somando operações encerradas e posições em aberto pelo preço de mercado.</p>
   <div class="tablewrap"><table style="min-width:440px"><thead><tr><th>#</th><th>Código</th><th>Resultado nominal</th><th>Rentabilidade</th></tr></thead><tbody id="topOptionsRows"><tr><td colspan="4" class="empty">Ainda não há opções encerradas.</td></tr></tbody></table></div>
  </div>
- <p class="small" style="margin-top:10px">Posições em aberto não entram nestes gráficos nem no ranking. Compras e vendas parciais são contabilizadas somente na parcela efetivamente encerrada, pelo preço médio, incluindo taxas.</p>
+ <p class="small" style="margin-top:10px">O resultado das posições em andamento é incorporado ao período atual e ao ranking. As parcelas encerradas continuam contabilizadas na data do encerramento, pelo preço médio e incluindo taxas.</p>
 </section>
 
 <section class="section" id="import">
@@ -258,29 +258,49 @@ function resultPeriodLabel(key,kind){
  if(kind==='month'){const [y,m]=key.split('-');return m+'/'+y.slice(2);}
  return new Date(key+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
 }
+function currentOpenResults(){
+ const ps=positions(),items=[];
+ ps.forEach(p=>{
+  if(!(p.longQty||p.shortQty))return;
+  const q=quotePrices[p.ticker],has=!!(q&&Number.isFinite(Number(q.price)));
+  if(!has){items.push({ticker:p.ticker,type:p.type,pnl:0,basis:p.longCost+p.shortProceeds,quoted:false});return;}
+  const price=Number(q.price),pnl=(p.longQty?(p.longQty*price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*price):0);
+  items.push({ticker:p.ticker,type:p.type,pnl,basis:p.longCost+p.shortProceeds,quoted:true});
+ });
+ return items;
+}
 function renderResultChart(id,kind,count){
  const el=$(id),now=new Date(),keys=[];
  if(kind==='year'){for(let i=count-1;i>=0;i--)keys.push(String(now.getFullYear()-i));}
  else if(kind==='month'){for(let i=count-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}}
  else {const monday=new Date(now);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));for(let i=count-1;i>=0;i--){const d=new Date(monday);d.setDate(d.getDate()-7*i);keys.push(d.toISOString().slice(0,10));}}
- const events=realizedEvents();
- const series=keys.map(key=>{const rows=events.filter(e=>resultPeriodKey(e.date,kind)===key),pnl=rows.reduce((s,e)=>s+e.pnl,0),basis=rows.reduce((s,e)=>s+e.basis,0);return {key,label:resultPeriodLabel(key,kind),pnl,basis,pct:basis?pnl/basis*100:0,count:rows.length};});
+ const events=realizedEvents(),open=currentOpenResults(),currentKey=resultPeriodKey(now.toISOString().slice(0,10),kind);
+ const series=keys.map(key=>{
+  const rows=events.filter(e=>resultPeriodKey(e.date,kind)===key),pnl=rows.reduce((s,e)=>s+e.pnl,0),basis=rows.reduce((s,e)=>s+e.basis,0);
+  const current=key===currentKey?open.filter(x=>x.quoted):[];
+  const openPnl=current.reduce((s,x)=>s+x.pnl,0),openBasis=current.reduce((s,x)=>s+x.basis,0),totalPnl=pnl+openPnl,totalBasis=basis+openBasis;
+  return {key,label:resultPeriodLabel(key,kind),pnl:totalPnl,basis:totalBasis,pct:totalBasis?totalPnl/totalBasis*100:0,count:rows.length+current.length,openCount:current.length};
+ });
  const max=Math.max(1,...series.map(x=>Math.abs(x.pct))),w=640,h=198,mid=115,plotH=82,slot=w/series.length,bw=Math.min(26,slot*.62);
- const bars=series.map((x,i)=>{const bh=x.basis?Math.max(2,Math.abs(x.pct)/max*plotH):0,xpos=i*slot+(slot-bw)/2,y=x.pct>=0?mid-bh:mid;return '<g><title>'+x.label+': '+x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% | '+money(x.pnl)+' | '+x.count+' encerramento(s)</title><rect class="'+(x.pct>=0?'bar-positive':'bar-negative')+'" x="'+xpos.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" opacity="'+(x.basis?1:.14)+'"/><text x="'+(i*slot+slot/2).toFixed(1)+'" y="178" text-anchor="middle">'+esc(x.label)+'</text></g>';}).join('');
- el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Rentabilidade percentual '+kind+'"><line class="axis" x1="8" y1="'+mid+'" x2="'+(w-8)+'" y2="'+mid+'"/>'+bars+'<text x="8" y="13">Escala: ±'+max.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</text><text x="8" y="194">Linha central: 0% | Passe o cursor nas barras para ver detalhes</text></svg><div class="small" style="text-align:center">'+(series.some(x=>x.count)?'Verde: lucro • Vermelho: prejuízo • Sem barra: sem encerramentos no período.':'Ainda não há operações encerradas neste intervalo.')+'</div>';
+ const bars=series.map((x,i)=>{const bh=x.basis?Math.max(2,Math.abs(x.pct)/max*plotH):0,xpos=i*slot+(slot-bw)/2,y=x.pct>=0?mid-bh:mid;return '<g><title>'+x.label+': '+x.pct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% | '+money(x.pnl)+' | '+x.count+' operação(ões)'+(x.openCount?' incluindo '+x.openCount+' posição(ões) abertas':'')+'</title><rect class="'+(x.pct>=0?'bar-positive':'bar-negative')+'" x="'+xpos.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" opacity="'+(x.basis?1:.14)+'"/><text x="'+(i*slot+slot/2).toFixed(1)+'" y="178" text-anchor="middle">'+esc(x.label)+'</text></g>';}).join('');
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Rentabilidade percentual '+kind+'"><line class="axis" x1="8" y1="'+mid+'" x2="'+(w-8)+'" y2="'+mid+'"/>'+bars+'<text x="8" y="13">Escala: ±'+max.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%</text><text x="8" y="194">Linha central: 0% | Passe o cursor nas barras para ver detalhes</text></svg><div class="small" style="text-align:center">'+(series.some(x=>x.count)?'Verde: lucro • Vermelho: prejuízo • O período atual inclui posições abertas cotadas.':'Ainda não há operações ou posições cotadas neste intervalo.')+'</div>';
 }
 function renderResults(){
- const events=realizedEvents(),total=events.reduce((s,e)=>s+e.pnl,0),basis=events.reduce((s,e)=>s+e.basis,0),pct=basis?total/basis*100:0;
+ const events=realizedEvents(),open=currentOpenResults();
+ const realized=events.reduce((s,e)=>s+e.pnl,0),closedBasis=events.reduce((s,e)=>s+e.basis,0);
+ const quotedOpen=open.filter(x=>x.quoted),openPnl=quotedOpen.reduce((s,e)=>s+e.pnl,0),openBasis=quotedOpen.reduce((s,e)=>s+e.basis,0);
+ const total=realized+openPnl,basis=closedBasis+openBasis,pct=basis?total/basis*100:0;
  $('resultsTotal').textContent=money(total);$('resultsTotal').className=total>=0?'positive':'negative';
  $('resultsPercent').textContent=pct.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';$('resultsPercent').className=pct>=0?'positive':'negative';
- $('resultsClosed').textContent=events.length.toLocaleString('pt-BR');$('resultsBasis').textContent=money(basis);
+ $('resultsClosed').textContent=(events.length+quotedOpen.length).toLocaleString('pt-BR')+(open.some(x=>!x.quoted)?' + cotação pendente':'');
+ $('resultsBasis').textContent=money(basis);
  renderResultChart('weeklyChart','week',12);renderResultChart('monthlyChart','month',12);renderResultChart('yearlyChart','year',5);
  const byTicker={};
  events.filter(e=>e.type==='Opção').forEach(e=>{const p=byTicker[e.ticker] ||= {ticker:e.ticker,pnl:0,basis:0};p.pnl+=e.pnl;p.basis+=e.basis;});
+ open.filter(e=>e.type==='Opção'&&e.quoted).forEach(e=>{const p=byTicker[e.ticker] ||= {ticker:e.ticker,pnl:0,basis:0};p.pnl+=e.pnl;p.basis+=e.basis;});
  const top=Object.values(byTicker).filter(x=>x.basis>0).sort((a,b)=>b.pnl-a.pnl).slice(0,5);
- $('topOptionsRows').innerHTML=top.length?top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.ticker)+'</b></td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+money(x.pnl)+'</td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+(x.pnl/x.basis*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%</td></tr>').join(''):'<tr><td colspan="4" class="empty">Nenhuma opção encerrada ainda.</td></tr>';
+ $('topOptionsRows').innerHTML=top.length?top.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(x.ticker)+'</b></td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+money(x.pnl)+'</td><td class="'+(x.pnl>=0?'positive':'negative')+'">'+(x.pnl/x.basis*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%</td></tr>').join(''):'<tr><td colspan="4" class="empty">Nenhuma opção encerrada ou cotada em aberto.</td></tr>';
 }
-
 function render(){
  renderResults();
  renderExpiryAlerts();
