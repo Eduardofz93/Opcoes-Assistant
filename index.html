@@ -57,8 +57,8 @@
 <div class="grid" id="summary">
  <div class="card metric"><label>Patrimônio a preço de custo</label><strong id="costTotal">R$ 0,00</strong></div>
  <div class="card metric"><label>Resultado realizado</label><strong id="realized">R$ 0,00</strong></div>
- <div class="card metric"><label>Resultado em aberto</label><strong id="openResult">—</strong></div>
- <div class="card metric"><label>Ativos em carteira</label><strong id="assetCount">0</strong></div>
+ <div class="card metric"><label>Resultado em aberto — Ações</label><strong id="openResultStocks">—</strong></div>
+  <div class="card metric"><label>Resultado em aberto — Opções</label><strong id="openResultOptions">—</strong></div>
 </div>
 <nav class="tabs">
 <button class="active" data-tab="dashboard">Painel</button><button data-tab="results">Resultados</button><button data-tab="alerts">Notificações <span id="alertCount" class="pill" style="margin-left:4px">0</span></button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
@@ -142,12 +142,12 @@
   <div class="row"><span class="small">Conta conectada</span><b id="settingsUser">—</b></div><button id="manageFirebase" class="secondary" style="margin-top:10px">Configuração Firebase</button>
  </div>
  <div class="card" style="margin-top:12px">
-  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.8</b></p><p class="small">Instale o aplicativo na tela inicial do Android para abrir em tela cheia, como um app.</p><button id="installApp" class="secondary" style="margin-bottom:10px">Instalar no smartphone</button><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
+  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.4.1</b></p><p class="small">Instale o aplicativo na tela inicial do Android para abrir em tela cheia, como um app.</p><button id="installApp" class="secondary" style="margin-bottom:10px">Instalar no smartphone</button><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
  </div>
  <div class="card" style="margin-top:12px"><h3>Dados e segurança</h3><p class="small">Os dados desta versão ficam no armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. Faça exportações periódicas.</p><div class="actions"><button class="secondary" id="backupJson">Exportar backup JSON</button><button class="danger" id="clearAll">Apagar todos os dados</button></div></div>
  <div class="notice" style="margin-top:12px">Esta versão é um protótipo funcional de controle, não uma plataforma de execução de ordens nem uma recomendação de investimento. Não há conexão com o login da Rico.</div>
 </section>
-</main><footer>OPÇÕES ASSISTANT • Versão 0.3.8 • Firebase conectado • Não envia ordens à corretora</footer>
+</main><footer>OPÇÕES ASSISTANT • Versão 0.4.1 • Firebase conectado • Não envia ordens à corretora</footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -156,7 +156,7 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.9';
+const APP_VERSION='0.4.1';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -284,17 +284,34 @@ function renderResults(){
 function render(){
  renderResults();
  renderExpiryAlerts();
- const ps=positions(), invested=ps.reduce((s,p)=>s+p.longCost,0), realized=ps.reduce((s,p)=>s+p.realized,0), shortOpen=ps.reduce((s,p)=>s+p.shortProceeds,0);
- const openPL=ps.reduce((s,p)=>{const q=quotePrices[p.ticker];if(!q)return s;return s+(p.longQty?(p.longQty*q.price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*q.price):0)},0);
- $('costTotal').textContent=money(invested);$('realized').textContent=money(realized);$('realized').className=realized>=0?'positive':'negative';
- $('openResult').textContent=Object.keys(quotePrices).length?money(openPL):'Aguardando cotação';$('openResult').className=openPL>=0?'positive':'negative';$('assetCount').textContent=ps.filter(p=>p.longQty>0||p.shortQty>0).length;
- const active=ps.filter(p=>p.longQty>0||p.shortQty>0);
- $('dashAssets').innerHTML=active.length?active.map(p=>{const expiryTrade=p.type==='Opção'?[...trades].reverse().find(t=>t.ticker===p.ticker&&t.assetType==='Opção'&&t.expiry):null;const expiryLabel=expiryTrade?'Vencimento: '+expiryTrade.expiry.split('-').reverse().join('/'):'Vencimento não informado';return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.ticker)}</b><div class="small">${esc(p.type)} • Comprada: ${p.longQty} • Vendida: ${p.shortQty}${p.type==='Opção'?' • '+expiryLabel:''}</div></div><b>${money(p.longCost||p.shortProceeds)}</b></div>`}).join(''):'<div class="empty">Nenhuma operação cadastrada.</div>';
- $('dashResults').innerHTML=ps.length?ps.map(p=>`<div class="row" style="padding:8px 0"><span>${esc(p.ticker)}</span><b class="${p.realized>=0?'positive':'negative'}">${money(p.realized)}</b></div>`).join(''):'<div class="empty">Seus resultados aparecerão aqui.</div>';
+ const ps=positions(), invested=ps.reduce((s,p)=>s+p.longCost,0), realized=ps.reduce((s,p)=>s+p.realized,0);
+  $('costTotal').textContent=money(invested);$('realized').textContent=money(realized);$('realized').className=realized>=0?'positive':'negative';
+  const byType={Ação:{pnl:0,quoted:0,total:0},Opção:{pnl:0,quoted:0,total:0}};
+  ps.forEach(p=>{if(!(p.longQty||p.shortQty))return;const type=p.type==='Opção'?'Opção':'Ação',d=byType[type],q=quotePrices[p.ticker];d.total++;if(q&&Number.isFinite(Number(q.price))){d.quoted++;d.pnl+=(p.longQty?(p.longQty*Number(q.price)-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*Number(q.price)):0)}});
+  ['Ação','Opção'].forEach((type,i)=>{const d=byType[type],el=$(i?'openResultOptions':'openResultStocks');el.textContent=d.quoted?money(d.pnl)+(d.quoted<d.total?' (parcial)':''):'Aguardando cotação';el.className=d.pnl>=0?'positive':'negative'});
+  const active=ps.filter(p=>p.longQty>0||p.shortQty>0);
+  $('dashAssets').innerHTML=active.length?active.map(p=>{const expiryTrade=p.type==='Opção'?[...trades].reverse().find(t=>t.ticker===p.ticker&&t.assetType==='Opção'&&t.expiry):null,expiryLabel=expiryTrade?'Vencimento: '+expiryTrade.expiry.split('-').reverse().join('/'):'Vencimento não informado',q=quotePrices[p.ticker],has=!!(q&&Number.isFinite(Number(q.price))),price=has?Number(q.price):0,value=has?(p.longQty+p.shortQty)*price:0,pnl=has?(p.longQty?(p.longQty*price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*price):0):0,basis=p.longQty?p.longCost:p.shortProceeds,pct=has&&basis?pnl/basis*100:0;return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><div><b>${esc(p.ticker)}</b><div class="small">${esc(p.type)} • Comprada: ${p.longQty} • Vendida: ${p.shortQty}${p.type==='Opção'?' • '+expiryLabel:''}</div></div><b>${has?money(value):'Cotação indisponível'}</b></div><div class="row small" style="margin-top:5px"><span>Valor atual • Resultado</span><span class="${has?(pnl>=0?'positive':'negative'):''}">${has?money(pnl)+' ('+(pct>=0?'+':'')+pct.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%)':'Aguardando cotação'}</span></div></div>`}).join(''):'<div class="empty">Nenhuma operação cadastrada.</div>';
+  $('dashResults').innerHTML=ps.length?ps.map(p=>`<div class="row" style="padding:8px 0"><span>${esc(p.ticker)}</span><b class="${p.realized>=0?'positive':'negative'}">${money(p.realized)}</b></div>`).join(''):'<div class="empty">Seus resultados aparecerão aqui.</div>';
  $('portfolioRows').innerHTML=active.length?active.map(p=>`<tr><td><b>${esc(p.ticker)}</b></td><td>${esc(p.type)}</td><td>${p.longQty}</td><td>${p.shortQty}</td><td>${p.longQty?money(p.longCost/p.longQty):'—'}</td><td>${money(p.longCost||p.shortProceeds)}</td><td>${quotePrices[p.ticker]?money(quotePrices[p.ticker].price):'—'}</td><td>${quotePrices[p.ticker]?money((p.longQty?(p.longQty*quotePrices[p.ticker].price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*quotePrices[p.ticker].price):0)):'—'}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Sem posições.</td></tr>';
- $('tradeRows').innerHTML=trades.length?[...trades].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(t=>`<tr><td>${t.date.split('-').reverse().join('/')}</td><td><b>${esc(t.ticker)}</b></td><td>${esc(t.assetType)}</td><td><span class="pill ${t.side==='Compra'?'buy':'sell'}">${t.side}</span></td><td>${t.qty}</td><td>${money(t.price)}</td><td>${money(t.fees)}</td><td>${money(t.qty*t.price)}</td><td><button class="danger" style="padding:6px 9px" onclick="deleteTrade('${t.id}')">Excluir</button></td></tr>`).join(''):'<tr><td colspan="9" class="empty">Nenhuma operação.</td></tr>';
+ $('tradeRows').innerHTML=trades.length?[...trades].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(t=>`<tr><td>${t.date.split('-').reverse().join('/')}</td><td><b>${esc(t.ticker)}</b></td><td>${esc(t.assetType)}</td><td><span class="pill ${t.side==='Compra'?'buy':'sell'}">${t.side}</span></td><td>${t.qty}</td><td>${money(t.price)}</td><td>${money(t.fees)}</td><td>${money(t.qty*t.price)}</td><td><button class="secondary" style="padding:6px 9px;margin-right:5px" onclick="editTrade('${t.id}')">Editar</button><button class="danger" style="padding:6px 9px" onclick="deleteTrade('${t.id}')">Excluir</button></td></tr>`).join(''):'<tr><td colspan="9" class="empty">Nenhuma operação.</td></tr>';
 }
 window.deleteTrade=id=>{if(confirm('Excluir esta operação?')){trades=trades.filter(t=>t.id!==id);save()}};
+window.editTrade=id=>{
+ const t=trades.find(x=>x.id===id);if(!t)return;
+ const ask=(label,value)=>prompt(label,value==null?'':String(value));
+ const date=ask('Data (AAAA-MM-DD):',t.date);if(date===null)return;
+ const ticker=ask('Código do ativo:',t.ticker);if(ticker===null)return;
+ const side=ask('Operação (Compra ou Venda):',t.side);if(side===null)return;
+ const qty=Number(ask('Quantidade:',t.qty));if(!Number.isFinite(qty)||qty<=0)return alert('Quantidade inválida.');
+ const price=Number(ask('Preço unitário:',t.price));if(!Number.isFinite(price)||price<=0)return alert('Preço inválido.');
+ const fees=Number(ask('Taxas:',t.fees||0));if(!Number.isFinite(fees)||fees<0)return alert('Taxas inválidas.');
+ const expiry=ask('Vencimento (AAAA-MM-DD; vazio para ação):',t.expiry||'');if(expiry===null)return;
+ const strike=Number(ask('Strike (R$; se aplicável):',t.strike||0));if(!Number.isFinite(strike)||strike<0)return alert('Strike inválido.');
+ const optionType=ask('Modalidade (Call ou Put):',t.optionType||'Call');if(optionType===null)return;
+ const validDate=x=>!x||(x.length===10&&x[4]==='-'&&x[7]==='-');
+ if(!validDate(date)||!validDate(expiry)||!ticker.trim()||!['Compra','Venda'].includes(side)||!['Call','Put'].includes(optionType))return alert('Confira os dados informados.');
+ Object.assign(t,{date,ticker:ticker.trim().toUpperCase(),assetType:classifyAsset(ticker),side,qty,price,fees,expiry,strike,optionType});save();
+};
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
 function updateAssetTypeFromTicker(){const type=classifyAsset($('ticker').value);$('assetType').value=type;let show=type==='Opção';['optionFields','optionStrike','optionKind'].forEach(id=>$(id).classList.toggle('hidden',!show))}
 $('ticker').addEventListener('input',updateAssetTypeFromTicker);
