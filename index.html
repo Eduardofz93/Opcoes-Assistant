@@ -61,11 +61,21 @@
  <div class="card metric"><label>Ativos em carteira</label><strong id="assetCount">0</strong></div>
 </div>
 <nav class="tabs">
-<button class="active" data-tab="dashboard">Painel</button><button data-tab="results">Resultados</button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
+<button class="active" data-tab="dashboard">Painel</button><button data-tab="results">Resultados</button><button data-tab="alerts">Notificações <span id="alertCount" class="pill" style="margin-left:4px">0</span></button><button data-tab="import">Importar print</button><button data-tab="portfolio">Carteira</button><button data-tab="trades">Operações</button><button data-tab="settings">Configurações</button>
 </nav>
 <section class="section active" id="dashboard">
  <h2>Visão geral</h2><div class="card"><div class="row"><h3>Minha carteira</h3><span class="pill">Rico • B3</span></div><p class="small">As posições são calculadas a partir das operações confirmadas. Com Firebase conectado, seus lançamentos são sincronizados na sua conta.</p><div id="dashAssets" class="empty">Nenhuma operação cadastrada.</div></div>
  <h2>Resultado por ativo</h2><div class="card" id="dashResults"><div class="empty">Seus resultados aparecerão aqui.</div></div>
+</section>
+
+<section class="section" id="alerts">
+ <h2>Notificações de vencimento</h2>
+ <div class="card">
+  <div class="row"><div><h3>Alertas de opções</h3><p class="small">Avisos para opções que continuam em aberto: 2 dias antes, 1 dia antes e no dia do vencimento.</p></div><span id="alertStatus" class="pill">Desativado</span></div>
+  <div class="actions"><button id="toggleExpiryAlerts">Ativar alertas</button></div>
+  <p class="small">Os avisos aparecem nesta área quando você abre ou utiliza o aplicativo. Não são enviados com o app fechado.</p>
+ </div>
+ <h2>Alertas identificados</h2><div class="card" id="expiryAlertList"><div class="empty">Ative os alertas para acompanhar seus vencimentos.</div></div>
 </section>
 
 <section class="section" id="results">
@@ -132,12 +142,12 @@
   <div class="row"><span class="small">Conta conectada</span><b id="settingsUser">—</b></div><button id="manageFirebase" class="secondary" style="margin-top:10px">Configuração Firebase</button>
  </div>
  <div class="card" style="margin-top:12px">
-  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.6</b></p><p class="small">Instale o aplicativo na tela inicial do Android para abrir em tela cheia, como um app.</p><button id="installApp" class="secondary" style="margin-bottom:10px">Instalar no smartphone</button><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
+  <h3>Versão e atualização</h3><p class="small">Versão instalada: <b id="currentVersion">0.3.7</b></p><p class="small">Instale o aplicativo na tela inicial do Android para abrir em tela cheia, como um app.</p><button id="installApp" class="secondary" style="margin-bottom:10px">Instalar no smartphone</button><p id="versionStatus" class="small">Toque para verificar se há uma versão mais recente.</p><button id="checkVersion">Verificar versão e atualização</button>
  </div>
  <div class="card" style="margin-top:12px"><h3>Dados e segurança</h3><p class="small">Os dados desta versão ficam no armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. Faça exportações periódicas.</p><div class="actions"><button class="secondary" id="backupJson">Exportar backup JSON</button><button class="danger" id="clearAll">Apagar todos os dados</button></div></div>
  <div class="notice" style="margin-top:12px">Esta versão é um protótipo funcional de controle, não uma plataforma de execução de ordens nem uma recomendação de investimento. Não há conexão com o login da Rico.</div>
 </section>
-</main><footer>OPÇÕES ASSISTANT • Versão 0.3.6 • Firebase conectado • Não envia ordens à corretora</footer>
+</main><footer>OPÇÕES ASSISTANT • Versão 0.3.7 • Firebase conectado • Não envia ordens à corretora</footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -146,11 +156,45 @@
 const KEY='assirant_trades_v1';
 let trades=JSON.parse(localStorage.getItem(KEY)||'[]');
 let firebaseApp=null, auth=null, db=null, currentUser=null, cloudReady=false, quotePrices={};
-const APP_VERSION='0.3.6';
+const APP_VERSION='0.3.7';
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(trades));render();if(currentUser&&db)syncTradesToCloud().catch(e=>console.warn('Falha ao sincronizar:',e))}
+
+const ALERTS_KEY='opcoes_assistant_expiry_alerts_v1';
+function alertsEnabled(){return localStorage.getItem(ALERTS_KEY+(currentUser?'_'+currentUser.uid:''))==='1'}
+function localDateOnly(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function renderExpiryAlerts(){
+ const enabled=alertsEnabled(),status=$('alertStatus'),btn=$('toggleExpiryAlerts');
+ if(status)status.textContent=enabled?'Ativado':'Desativado';
+ if(btn)btn.textContent=enabled?'Desativar alertas':'Ativar alertas';
+ const list=$('expiryAlertList');if(!list)return;
+ if(!enabled){list.innerHTML='<div class="empty">Ative os alertas para acompanhar seus vencimentos.</div>';$('alertCount').textContent='0';return}
+ const today=localDateOnly(),items=[];
+ positions().filter(p=>p.type==='Opção'&&(p.longQty>0||p.shortQty>0)).forEach(p=>{
+  const t=[...trades].reverse().find(x=>x.ticker===p.ticker&&x.assetType==='Opção'&&x.expiry);
+  if(!t)return;
+  const parts=t.expiry.split('-').map(Number);if(parts.length!==3)return;
+  const expiry=new Date(parts[0],parts[1]-1,parts[2]);if(Number.isNaN(expiry.getTime()))return;
+  const days=Math.round((expiry-today)/86400000);
+  if([0,1,2].includes(days))items.push({ticker:p.ticker,expiry:t.expiry,days,qty:p.longQty+p.shortQty,longQty:p.longQty,shortQty:p.shortQty});
+ });
+ items.sort((a,b)=>a.days-b.days||a.expiry.localeCompare(b.expiry));
+ $('alertCount').textContent=String(items.length);
+ if(!items.length){list.innerHTML='<div class="empty">Nenhuma opção em aberto com vencimento nos próximos 2 dias.</div>';return}
+ list.innerHTML=items.map(x=>{
+  const when=x.days===0?'Vence hoje':x.days===1?'Vence amanhã':'Vence em 2 dias';
+  const color=x.days===0?'negative':'';
+  return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><b>'+esc(x.ticker)+'</b><span class="pill '+color+'">'+when+'</span></div><div class="small">Quantidade em aberto: '+x.qty+' contrato(s)'+(x.longQty&&x.shortQty?' • Comprada: '+x.longQty+' • Vendida: '+x.shortQty:'')+'<br>Vencimento: '+x.expiry.split('-').reverse().join('/')+'</div></div>';
+ }).join('');
+}
+$('toggleExpiryAlerts').addEventListener('click',()=>{
+ const key=ALERTS_KEY+(currentUser?'_'+currentUser.uid:'');
+ localStorage.setItem(key,alertsEnabled()?'0':'1');
+ renderExpiryAlerts();
+});
+
 function positions(){
  const map={};
  [...trades].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created).forEach(t=>{
@@ -237,6 +281,7 @@ function renderResults(){
 
 function render(){
  renderResults();
+ renderExpiryAlerts();
  const ps=positions(), invested=ps.reduce((s,p)=>s+p.longCost,0), realized=ps.reduce((s,p)=>s+p.realized,0), shortOpen=ps.reduce((s,p)=>s+p.shortProceeds,0);
  const openPL=ps.reduce((s,p)=>{const q=quotePrices[p.ticker];if(!q)return s;return s+(p.longQty?(p.longQty*q.price-p.longCost):0)+(p.shortQty?(p.shortProceeds-p.shortQty*q.price):0)},0);
  $('costTotal').textContent=money(invested);$('realized').textContent=money(realized);$('realized').className=realized>=0?'positive':'negative';
